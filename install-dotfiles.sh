@@ -371,6 +371,43 @@ setup_dotfiles() {
     log_info "  $dotfiles_alias"
 }
 
+
+# Install agent runtime symlinks after dotfiles are checked out.
+install_agent_config() {
+    log_section "Agent Config"
+
+    local agent_installer="$HOME/.agent/scripts/install-agent-config"
+    local profile="${AGENT_PROFILE:-}"
+    local installer_args=()
+
+    if [[ -n "$profile" ]]; then
+        installer_args=("$profile")
+    fi
+
+    if [[ ! -x "$agent_installer" ]]; then
+        log_warn "Agent installer not found at $agent_installer; skipping agent config"
+        return 0
+    fi
+
+    if [[ ! -d "$HOME/vault/agent-sync" ]]; then
+        log_warn "Vault agent-sync directory not found; skipping agent config"
+        log_warn "Run '$agent_installer${profile:+ $profile}' after Obsidian sync is available"
+        return 0
+    fi
+
+    if [[ -n "$profile" ]]; then
+        log_info "Installing agent config with profile: $profile"
+    else
+        log_info "Installing agent config"
+    fi
+
+    if "$agent_installer" "${installer_args[@]}"; then
+        log_info "Agent config installed successfully"
+    else
+        log_warn "Agent config install failed; run '$agent_installer${profile:+ $profile}' manually"
+    fi
+}
+
 # Main
 main() {
     echo ""
@@ -385,6 +422,7 @@ main() {
     install_cli_tools
     install_claude_code
     setup_dotfiles
+    install_agent_config
 
     log_section "Setup Complete!"
     echo ""
@@ -401,6 +439,7 @@ main() {
     [[ "$OS" == "macos" ]] && log_info "  - mactop (Apple Silicon monitor)"
     log_info "  - Claude Code"
     log_info "  - Dotfiles (bare repo)"
+    log_info "  - Agent config"
     echo ""
     log_info "To install tmux plugins, open tmux and press: Prefix + I"
     log_info ""

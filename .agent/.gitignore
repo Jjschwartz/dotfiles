@@ -1,0 +1,6 @@
+/backups/
+/default.md
+/profile.md
+/profiles/*
+!/profiles/
+!/profiles/default.md

@@ -1,0 +1,108 @@
+#!/usr/bin/env bash
+set -u
+
+SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+AGENT_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
+VAULT="${AGENT_VAULT:-$HOME/vault}"
+resolve_profile() {
+  if [ -n "${AGENT_PROFILE:-}" ]; then
+    printf '%s\n' "$AGENT_PROFILE"
+    return 0
+  fi
+
+  local profile_file="$VAULT/reflection/agent/default-profile"
+  if [ -f "$profile_file" ]; then
+    local profile
+    IFS= read -r profile < "$profile_file"
+    if [ -n "$profile" ]; then
+      case "$profile" in
+        *[!A-Za-z0-9._-]*)
+          printf 'invalid profile name in %s: %s\n' "$profile_file" "$profile" >&2
+          exit 1
+          ;;
+      esac
+      printf '%s\n' "$profile"
+      return 0
+    fi
+  fi
+
+  printf 'default\n'
+}
+
+PROFILE="$(resolve_profile)"
+FAILURES=0
+
+fail() {
+  printf 'FAIL: %s\n' "$1"
+  FAILURES=$((FAILURES + 1))
+}
+
+pass() {
+  printf 'ok: %s\n' "$1"
+}
+
+check_exists() {
+  local path="$1"
+  if [ -e "$path" ]; then
+    pass "$path exists"
+  else
+    fail "$path is missing"
+  fi
+}
+
+check_link() {
+  local link="$1"
+  local target="$2"
+  if [ -L "$link" ] && [ "$(readlink "$link")" = "$target" ]; then
+    pass "$link -> $target"
+  else
+    fail "$link is not linked to $target"
+  fi
+}
+
+check_executable() {
+  local path="$1"
+  if [ -x "$path" ]; then
+    pass "$path is executable"
+  else
+    fail "$path is not executable"
+  fi
+}
+
+check_exists "$VAULT/agent-sync/protocol/session.md"
+check_exists "$VAULT/agent-sync/protocol/daily-notes.md"
+check_exists "$VAULT/reflection/context/project-index.md"
+check_exists "$VAULT/agent-sync/workflows/log-progress.md"
+check_exists "$VAULT/agent-sync/skills/daily-review/SKILL.md"
+check_exists "$VAULT/agent-sync/skills/review-week/SKILL.md"
+
+check_link "$HOME/.claude/CLAUDE.md" "$AGENT_DIR/AGENTS.md"
+check_link "$HOME/AGENTS.md" "$AGENT_DIR/AGENTS.md"
+check_link "$HOME/.agent/default.md" "$AGENT_DIR/profiles/default.md"
+check_link "$HOME/.agent/profile.md" "$AGENT_DIR/profiles/$PROFILE.md"
+check_link "$HOME/.claude/settings.json" "$AGENT_DIR/claude/settings.json"
+check_link "$HOME/.claude/hooks/session-start.sh" "$AGENT_DIR/claude/hooks/session-start.sh"
+check_link "$HOME/.claude/hooks/session-stop.sh" "$AGENT_DIR/claude/hooks/session-stop.sh"
+
+for workflow in log-progress project-status new-project update-daily-note; do
+  check_link "$HOME/.claude/commands/$workflow.md" "$VAULT/agent-sync/workflows/$workflow.md"
+done
+
+for skill in daily-review review-week; do
+  check_link "$HOME/.claude/skills/$skill" "$VAULT/agent-sync/skills/$skill"
+  check_link "$HOME/.codex/skills/$skill" "$VAULT/agent-sync/skills/$skill"
+  check_exists "$VAULT/agent-sync/skills/$skill/agents/openai.yaml"
+done
+
+check_executable "$AGENT_DIR/claude/hooks/session-start.sh"
+check_executable "$AGENT_DIR/claude/hooks/session-stop.sh"
+check_executable "$AGENT_DIR/scripts/install-agent-config"
+check_executable "$AGENT_DIR/scripts/agent-doctor"
+
+if [ "$FAILURES" -eq 0 ]; then
+  printf 'agent config healthy\n'
+  exit 0
+fi
+
+printf 'agent config has %s issue(s)\n' "$FAILURES"
+exit 1
