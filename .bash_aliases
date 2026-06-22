@@ -29,4 +29,5 @@ alias vim='nvim'  # Use 'nvim' when typing 'vim'
 # ---- END NVIM ----
 
 alias gcslogin='gcloud auth login --update-adc'
-alias pythonolympus='./dist/export/python/virtualenvs/base/3.12.12/bin/python3.12'
+alias claudey='claude --dangerously-skip-permissions'
+alias pythonolympus='./dist/export/python/virtualenvs/base/3.12.13/bin/python3.12'
