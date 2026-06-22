@@ -7,3 +7,4 @@ fi
 export BASH_SILENCE_DEPRECATION_WARNING=1
 
 . "$HOME/.local/bin/env"
+. "$HOME/.cargo/env"

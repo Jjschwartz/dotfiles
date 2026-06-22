@@ -146,6 +146,20 @@ function uvrunx() {
 }
 # ---- END UV ----
 
+# ---- MISE ----
+# Activates tool versions pinned by the nearest mise.toml (e.g. olympus repo).
+if [ -x "$HOME/.local/bin/mise" ]; then
+    eval "$($HOME/.local/bin/mise activate bash)"
+fi
+# ---- END MISE ----
+
 export PATH=$PATH:"/home/jonathon/.temporalio/bin"
 export PATH=/usr/local/go/bin:$HOME/go/bin:$PATH
 
+# ---- SSH AGENT ----
+# Point to the persistent ssh-agent run by the systemd user service.
+# (Does not start a new agent — just sets the socket path.)
+export SSH_AUTH_SOCK="$XDG_RUNTIME_DIR/ssh-agent.socket"
+# ---- END SSH AGENT ----
+
+. "$HOME/.cargo/env"
