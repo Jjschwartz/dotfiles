@@ -77,12 +77,16 @@ check_exists "$VAULT/agent-sync/skills/daily-review/SKILL.md"
 check_exists "$VAULT/agent-sync/skills/review-week/SKILL.md"
 
 check_link "$HOME/.claude/CLAUDE.md" "$AGENT_DIR/AGENTS.md"
+check_link "$HOME/.codex/AGENTS.md" "$AGENT_DIR/AGENTS.md"
 check_link "$HOME/AGENTS.md" "$AGENT_DIR/AGENTS.md"
 check_link "$HOME/.agent/default.md" "$AGENT_DIR/profiles/default.md"
 check_link "$HOME/.agent/profile.md" "$AGENT_DIR/profiles/$PROFILE.md"
 check_link "$HOME/.claude/settings.json" "$AGENT_DIR/claude/settings.json"
 check_link "$HOME/.claude/hooks/session-start.sh" "$AGENT_DIR/claude/hooks/session-start.sh"
 check_link "$HOME/.claude/hooks/session-stop.sh" "$AGENT_DIR/claude/hooks/session-stop.sh"
+check_link "$HOME/.codex/hooks.json" "$AGENT_DIR/codex/hooks.json"
+check_link "$HOME/.codex/hooks/session-start.sh" "$AGENT_DIR/codex/hooks/session-start.sh"
+check_link "$HOME/.codex/hooks/session-stop.sh" "$AGENT_DIR/codex/hooks/session-stop.sh"
 
 for workflow in log-progress project-status new-project update-daily-note; do
   check_link "$HOME/.claude/commands/$workflow.md" "$VAULT/agent-sync/workflows/$workflow.md"
@@ -96,6 +100,8 @@ done
 
 check_executable "$AGENT_DIR/claude/hooks/session-start.sh"
 check_executable "$AGENT_DIR/claude/hooks/session-stop.sh"
+check_executable "$AGENT_DIR/codex/hooks/session-start.sh"
+check_executable "$AGENT_DIR/codex/hooks/session-stop.sh"
 check_executable "$AGENT_DIR/scripts/install-agent-config"
 check_executable "$AGENT_DIR/scripts/agent-doctor"
 

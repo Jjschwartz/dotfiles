@@ -19,6 +19,11 @@ bootstrap.
 │   │   ├── session-start.sh
 │   │   └── session-stop.sh
 │   └── settings.json            # Claude-specific hooks and permissions
+├── codex/
+│   ├── hooks/
+│   │   ├── session-start.sh
+│   │   └── session-stop.sh
+│   └── hooks.json               # Codex-specific hook registration
 ├── profiles/
 │   └── default.md               # portable personal defaults
 └── scripts/
@@ -47,12 +52,16 @@ git.
 
 ```text
 ~/.claude/CLAUDE.md              -> ~/.agent/AGENTS.md
+~/.codex/AGENTS.md               -> ~/.agent/AGENTS.md
 ~/AGENTS.md                      -> ~/.agent/AGENTS.md
 ~/.agent/default.md              -> ~/.agent/profiles/default.md
 ~/.agent/profile.md              -> ~/.agent/profiles/{profile}.md
 ~/.claude/settings.json          -> ~/.agent/claude/settings.json
 ~/.claude/hooks/session-start.sh -> ~/.agent/claude/hooks/session-start.sh
 ~/.claude/hooks/session-stop.sh  -> ~/.agent/claude/hooks/session-stop.sh
+~/.codex/hooks.json              -> ~/.agent/codex/hooks.json
+~/.codex/hooks/session-start.sh  -> ~/.agent/codex/hooks/session-start.sh
+~/.codex/hooks/session-stop.sh   -> ~/.agent/codex/hooks/session-stop.sh
 ~/.claude/commands/*.md          -> ~/vault/agent-sync/workflows/*.md
 ~/.claude/skills/*               -> ~/vault/agent-sync/skills/*
 ~/.codex/skills/*                -> ~/vault/agent-sync/skills/*

@@ -1,0 +1,27 @@
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "startup|resume",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "~/.codex/hooks/session-start.sh",
+            "statusMessage": "Checking vault project index"
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "~/.codex/hooks/session-stop.sh",
+            "statusMessage": "Checking vault logging reminder"
+          }
+        ]
+      }
+    ]
+  }
+}

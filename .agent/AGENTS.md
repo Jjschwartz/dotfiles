@@ -4,7 +4,7 @@ This file is the shared global bootstrap for coding agents. It is intended to be
 symlinked into agent-specific locations, for example:
 
 - Claude Code: `~/.claude/CLAUDE.md`
-- Codex: `~/AGENTS.md`
+- Codex: `~/.codex/AGENTS.md` and `~/AGENTS.md`
 
 ## Startup
 

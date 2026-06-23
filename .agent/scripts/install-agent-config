@@ -94,19 +94,26 @@ require_path "$VAULT/agent-sync/workflows/log-progress.md"
 require_path "$VAULT/agent-sync/skills/daily-review/SKILL.md"
 require_path "$VAULT/agent-sync/skills/review-week/SKILL.md"
 require_path "$AGENT_DIR/AGENTS.md"
+require_path "$AGENT_DIR/codex/hooks.json"
+require_path "$AGENT_DIR/codex/hooks/session-start.sh"
+require_path "$AGENT_DIR/codex/hooks/session-stop.sh"
 require_path "$AGENT_DIR/profiles/default.md"
 ensure_profile "$PROFILE"
 
 mkdir -p "$HOME/.agent" "$HOME/.claude/commands" "$HOME/.claude/hooks" \
-  "$HOME/.claude/skills" "$HOME/.codex/skills"
+  "$HOME/.claude/skills" "$HOME/.codex/hooks" "$HOME/.codex/skills"
 
 link_path "$AGENT_DIR/AGENTS.md" "$HOME/.claude/CLAUDE.md"
+link_path "$AGENT_DIR/AGENTS.md" "$HOME/.codex/AGENTS.md"
 link_path "$AGENT_DIR/AGENTS.md" "$HOME/AGENTS.md"
 link_path "$AGENT_DIR/profiles/default.md" "$HOME/.agent/default.md"
 link_path "$AGENT_DIR/profiles/$PROFILE.md" "$HOME/.agent/profile.md"
 link_path "$AGENT_DIR/claude/settings.json" "$HOME/.claude/settings.json"
 link_path "$AGENT_DIR/claude/hooks/session-start.sh" "$HOME/.claude/hooks/session-start.sh"
 link_path "$AGENT_DIR/claude/hooks/session-stop.sh" "$HOME/.claude/hooks/session-stop.sh"
+link_path "$AGENT_DIR/codex/hooks.json" "$HOME/.codex/hooks.json"
+link_path "$AGENT_DIR/codex/hooks/session-start.sh" "$HOME/.codex/hooks/session-start.sh"
+link_path "$AGENT_DIR/codex/hooks/session-stop.sh" "$HOME/.codex/hooks/session-stop.sh"
 
 for workflow in log-progress project-status new-project update-daily-note; do
   link_path "$VAULT/agent-sync/workflows/$workflow.md" "$HOME/.claude/commands/$workflow.md"
