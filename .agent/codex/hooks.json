@@ -2,12 +2,23 @@
   "hooks": {
     "SessionStart": [
       {
-        "matcher": "startup|resume",
+        "matcher": "startup",
         "hooks": [
           {
             "type": "command",
             "command": "~/.codex/hooks/session-start.sh",
             "statusMessage": "Checking vault project index"
+          }
+        ]
+      },
+      {
+        "matcher": "startup|resume",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "~/.codex/hooks/session-start-private.sh",
+            "timeout": 10,
+            "statusMessage": "Running private session hooks"
           }
         ]
       }

@@ -21,6 +21,7 @@ bootstrap.
 │   └── settings.json            # Claude-specific hooks and permissions
 ├── codex/
 │   ├── hooks/
+│   │   ├── session-start-private.sh
 │   │   ├── session-start.sh
 │   │   └── session-stop.sh
 │   └── hooks.json               # Codex-specific hook registration
@@ -60,6 +61,7 @@ git.
 ~/.claude/hooks/session-start.sh -> ~/.agent/claude/hooks/session-start.sh
 ~/.claude/hooks/session-stop.sh  -> ~/.agent/claude/hooks/session-stop.sh
 ~/.codex/hooks.json              -> ~/.agent/codex/hooks.json
+~/.codex/hooks/session-start-private.sh -> ~/.agent/codex/hooks/session-start-private.sh
 ~/.codex/hooks/session-start.sh  -> ~/.agent/codex/hooks/session-start.sh
 ~/.codex/hooks/session-stop.sh   -> ~/.agent/codex/hooks/session-stop.sh
 ~/.claude/commands/*.md          -> ~/vault/agent-sync/workflows/*.md
@@ -90,6 +92,17 @@ Profile selection order in `install-agent-config`:
 If the selected profile does not exist under `~/.agent/profiles/`, the installer
 checks for `~/vault/reflection/agent/{profile}.md` and creates a symlink into
 `~/.agent/profiles/`.
+
+## Private Hooks
+
+Hooks with employer- or machine-specific content live outside the public
+dotfiles repo, following the same split as profiles. The public
+`codex/hooks/session-start-private.sh` dispatcher runs every executable in
+`~/vault/reflection/agent/codex/hooks/session-start/`, in order. On machines
+without a vault or without private hooks it exits quietly.
+
+`~/.bash_aliases` follows the same pattern for shell config: it sources
+`~/vault/reflection/agent/bash/aliases.sh` when present.
 
 ## Install
 
@@ -134,4 +147,3 @@ expected targets, and the hook and helper scripts are executable.
    `~/vault/reflection/agent/default-profile` to that profile name.
 4. Run `~/dotfiles/install-dotfiles.sh`.
 5. Run `~/.agent/scripts/agent-doctor`.
-

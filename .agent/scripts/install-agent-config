@@ -93,8 +93,11 @@ require_path "$VAULT/agent-sync/protocol/session.md"
 require_path "$VAULT/agent-sync/workflows/log-progress.md"
 require_path "$VAULT/agent-sync/skills/daily-review/SKILL.md"
 require_path "$VAULT/agent-sync/skills/review-week/SKILL.md"
+require_path "$VAULT/agent-sync/skills/create-daily-notes/SKILL.md"
+require_path "$VAULT/agent-sync/skills/log-reviewed-prs/SKILL.md"
 require_path "$AGENT_DIR/AGENTS.md"
 require_path "$AGENT_DIR/codex/hooks.json"
+require_path "$AGENT_DIR/codex/hooks/session-start-private.sh"
 require_path "$AGENT_DIR/codex/hooks/session-start.sh"
 require_path "$AGENT_DIR/codex/hooks/session-stop.sh"
 require_path "$AGENT_DIR/profiles/default.md"
@@ -112,6 +115,7 @@ link_path "$AGENT_DIR/claude/settings.json" "$HOME/.claude/settings.json"
 link_path "$AGENT_DIR/claude/hooks/session-start.sh" "$HOME/.claude/hooks/session-start.sh"
 link_path "$AGENT_DIR/claude/hooks/session-stop.sh" "$HOME/.claude/hooks/session-stop.sh"
 link_path "$AGENT_DIR/codex/hooks.json" "$HOME/.codex/hooks.json"
+link_path "$AGENT_DIR/codex/hooks/session-start-private.sh" "$HOME/.codex/hooks/session-start-private.sh"
 link_path "$AGENT_DIR/codex/hooks/session-start.sh" "$HOME/.codex/hooks/session-start.sh"
 link_path "$AGENT_DIR/codex/hooks/session-stop.sh" "$HOME/.codex/hooks/session-stop.sh"
 
@@ -119,7 +123,7 @@ for workflow in log-progress project-status new-project update-daily-note; do
   link_path "$VAULT/agent-sync/workflows/$workflow.md" "$HOME/.claude/commands/$workflow.md"
 done
 
-for skill in daily-review review-week; do
+for skill in daily-review review-week create-daily-notes log-reviewed-prs; do
   link_path "$VAULT/agent-sync/skills/$skill" "$HOME/.claude/skills/$skill"
   link_path "$VAULT/agent-sync/skills/$skill" "$HOME/.codex/skills/$skill"
 done

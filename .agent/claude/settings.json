@@ -2,16 +2,12 @@
   "permissions": {
     "allow": [
       "Read(/home/jonathon/vault/reflection/projects/)",
-      "Write(/home/jonathon/vault/reflection/projects/)",
       "Edit(/home/jonathon/vault/reflection/projects/)",
       "Read(/home/jonathon/vault/reflection/context/)",
-      "Write(/home/jonathon/vault/reflection/context/)",
       "Edit(/home/jonathon/vault/reflection/context/)",
       "Read(/home/jonathon/vault/agent-sync/)",
-      "Write(/home/jonathon/vault/agent-sync/)",
       "Edit(/home/jonathon/vault/agent-sync/)",
       "Read(/home/jonathon/vault/daily_notes/)",
-      "Write(/home/jonathon/vault/daily_notes/)",
       "Edit(/home/jonathon/vault/daily_notes/)",
       "Bash(git *)",
       "Bash(gh *)",
@@ -66,18 +62,16 @@
       "Bash(ruff *)",
       "Bash(pyright *)",
       "Bash(pytest *)",
-      "Bash(./pants_venv.sh)",
-      "Bash(pants test *)",
-      "Bash(pants run *)",
-      "Bash(pants check *)",
-      "Bash(pants fix *)",
-      "Bash(pants lint *)",
-      "Bash(pants fmt *)",
-      "Bash(pants export *)",
-      "Bash(pants export-codegen *)",
-      "Bash(pants dependencies *)",
-      "Bash(pants peek *)",
-      "Bash(pants tailor *)"
+      "Bash(bazel *)",
+      "Bash(mise *)",
+      "Bash(uv *)",
+      "Bash(./bazel_venv.sh)",
+      "Bash(./bazel_ide_setup.sh)",
+      "Bash(.venv/bin/python *)",
+      "Bash(.venv/bin/pytest *)",
+      "Bash(.venv/bin/pyright *)",
+      "Bash(pants *)",
+      "Bash(./pants_venv.sh)"
     ],
     "additionalDirectories": [
       "/home/jonathon/vault/reflection/projects",
@@ -86,6 +80,7 @@
       "/home/jonathon/vault/daily_notes"
     ]
   },
+  "model": "claude-fable-5[1m]",
   "hooks": {
     "SessionStart": [
       {
@@ -113,6 +108,8 @@
   "enabledPlugins": {
     "pyright-lsp@claude-plugins-official": true
   },
+  "effortLevel": "xhigh",
+  "tui": "default",
   "skipDangerousModePermissionPrompt": true,
   "theme": "dark",
   "agentPushNotifEnabled": true

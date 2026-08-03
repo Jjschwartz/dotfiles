@@ -30,4 +30,9 @@ alias vim='nvim'  # Use 'nvim' when typing 'vim'
 
 alias gcslogin='gcloud auth login --update-adc'
 alias claudey='claude --dangerously-skip-permissions'
-alias pythonolympus='./dist/export/python/virtualenvs/base/3.12.13/bin/python3.12'
+alias pythonolympus='./.venv/bin/python'
+
+# ---- PRIVATE ----
+# Employer- or machine-specific aliases kept outside this public repo.
+[ -f "$HOME/vault/reflection/agent/bash/aliases.sh" ] && . "$HOME/vault/reflection/agent/bash/aliases.sh"
+# ---- END PRIVATE ----

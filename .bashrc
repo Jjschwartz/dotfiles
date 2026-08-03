@@ -59,30 +59,34 @@ fi
 # For basic colored prompt:
 export PS1="\[\033[36m\]\u \W \\$ \[\033[0m\]"
 
-# ---- NVM -----
-export NVM_DIR="$HOME/.nvm"
-[ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"  # This loads nvm
-[ -s "$NVM_DIR/bash_completion" ] && \. "$NVM_DIR/bash_completion"  # This loads nvm bash_completion
-
-load-nvmrc() {
-  local nvmrc_path nvmrc_node_version
-  nvmrc_path="$(nvm_find_nvmrc)"
-
-  if [ -n "$nvmrc_path" ]; then
-    nvmrc_node_version=$(nvm version "$(cat "${nvmrc_path}")")
-
-    if [ "$nvmrc_node_version" = "N/A" ]; then
-      nvm install
-    elif [ "$nvmrc_node_version" != "$(nvm version)" ]; then
-      nvm use
-    fi
-  elif [ -n "$(PWD=$OLDPWD nvm_find_nvmrc)" ] && [ "$(nvm version)" != "$(nvm version default)" ]; then
-    echo "Reverting to nvm default version"
-    nvm use default
-  fi
-}
-
-load-nvmrc
+# ---- NVM (disabled 2026-07-14) -----
+# nvm was a second Node manager that conflicted with mise (which pins Node per
+# the nearest mise.toml, e.g. the Olympus repo). Having both meant Codex kept
+# drifting between Node installs. Node is now managed solely by mise; the ~/.nvm
+# directory is left on disk so this can be re-enabled by uncommenting.
+# export NVM_DIR="$HOME/.nvm"
+# [ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"  # This loads nvm
+# [ -s "$NVM_DIR/bash_completion" ] && \. "$NVM_DIR/bash_completion"  # This loads nvm bash_completion
+#
+# load-nvmrc() {
+#   local nvmrc_path nvmrc_node_version
+#   nvmrc_path="$(nvm_find_nvmrc)"
+#
+#   if [ -n "$nvmrc_path" ]; then
+#     nvmrc_node_version=$(nvm version "$(cat "${nvmrc_path}")")
+#
+#     if [ "$nvmrc_node_version" = "N/A" ]; then
+#       nvm install
+#     elif [ "$nvmrc_node_version" != "$(nvm version)" ]; then
+#       nvm use
+#     fi
+#   elif [ -n "$(PWD=$OLDPWD nvm_find_nvmrc)" ] && [ "$(nvm version)" != "$(nvm version default)" ]; then
+#     echo "Reverting to nvm default version"
+#     nvm use default
+#   fi
+# }
+#
+# load-nvmrc
 # ---- END NVM ----
 
 # ---- FZF -----
@@ -114,14 +118,6 @@ elif [ -f $(brew --prefix 2>/dev/null)/share/bash-completion/bash_completion ]; 
     . $(brew --prefix)/share/bash-completion/bash_completion
 fi
 # ---- END BASH COMPLETION ----
-
-# ---- PANTS ----
-# bash completion support for Pants (if available)
-if [ -f ~/.bash/pants-completions.bash ]; then
-    source ~/.bash/pants-completions.bash
-fi
-export PANTS_PROCESS_LOCAL_EXECUTION_ROOT_DIR=$HOME/.cache/pants/tmp
-# ---- END PANTS ----
 
 # ---- PATH ----
 export PATH="$HOME/.local/bin:$PATH"
