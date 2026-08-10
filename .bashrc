@@ -1,5 +1,12 @@
 # This is a mix of my own local .bashrc and the one generated via the ansible script
 
+# ---- TMUX ----
+# Keep tmux sockets out of /tmp, where systemd-tmpfiles age cleanup deletes
+# them. Set before the interactive check so non-interactive shells match.
+export TMUX_TMPDIR="$HOME/.tmux/tmp"
+[ -d "$TMUX_TMPDIR" ] || mkdir -p "$TMUX_TMPDIR"
+# ---- END TMUX ----
+
 # If not running interactively, don't do anything
 case $- in
     *i*) ;;
