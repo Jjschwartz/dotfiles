@@ -95,7 +95,8 @@ for workflow in log-progress project-status new-project update-daily-note; do
   check_link "$HOME/.claude/commands/$workflow.md" "$VAULT/agent-sync/workflows/$workflow.md"
 done
 
-for skill in daily-review review-week create-daily-notes log-reviewed-prs; do
+for skill_md in "$VAULT"/agent-sync/skills/*/SKILL.md; do
+  skill=$(basename "$(dirname "$skill_md")")
   check_link "$HOME/.claude/skills/$skill" "$VAULT/agent-sync/skills/$skill"
   check_link "$HOME/.codex/skills/$skill" "$VAULT/agent-sync/skills/$skill"
   check_exists "$VAULT/agent-sync/skills/$skill/agents/openai.yaml"

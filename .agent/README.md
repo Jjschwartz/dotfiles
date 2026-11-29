@@ -101,8 +101,10 @@ dotfiles repo, following the same split as profiles. The public
 `~/vault/reflection/agent/codex/hooks/session-start/`, in order. On machines
 without a vault or without private hooks it exits quietly.
 
-`~/.bash_aliases` follows the same pattern for shell config: it sources
-`~/vault/reflection/agent/bash/aliases.sh` when present.
+Shell config follows the same pattern. `~/.bashrc` sources
+`~/vault/reflection/agent/bash/env.sh` before its interactive check, so
+non-interactive shells get it too, and `~/.bash_aliases` sources
+`~/vault/reflection/agent/bash/aliases.sh`. Both are skipped when absent.
 
 ## Install
 

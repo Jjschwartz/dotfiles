@@ -11,3 +11,13 @@ instructions belong in a separate profile loaded as `~/.agent/profile.md`.
   generic, and at the same abstraction level as nearby comments.
 - Prefer comments that describe what a field or function is, not downstream
   implementation details or the workflow that motivated it.
+
+## Pull Request Descriptions
+
+- Start with one bullet per change, with at most one sentence per bullet.
+- Omit unit-test validation from the description; running relevant tests is
+  assumed and remains required.
+- Optionally include a `Context` section when useful, such as the original
+  error or the problem motivating the change.
+- Optionally include a `Validation` section for non-unit-test run results,
+  such as live eval jobs or integration runs, with relevant result links.

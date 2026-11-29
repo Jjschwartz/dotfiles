@@ -80,7 +80,7 @@
       "/home/jonathon/vault/daily_notes"
     ]
   },
-  "model": "claude-fable-5[1m]",
+  "model": "opus[1m]",
   "hooks": {
     "SessionStart": [
       {
@@ -108,9 +108,17 @@
   "enabledPlugins": {
     "pyright-lsp@claude-plugins-official": true
   },
+  "extraKnownMarketplaces": {},
   "effortLevel": "xhigh",
+  "modelSettings": {
+    "claude-opus-5-5": {
+      "effortLevel": "xhigh"
+    }
+  },
+  "autoCompactWindow": 256000,
   "tui": "default",
   "skipDangerousModePermissionPrompt": true,
   "theme": "dark",
+  "remoteControlAtStartup": true,
   "agentPushNotifEnabled": true
 }

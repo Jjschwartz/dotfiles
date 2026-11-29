@@ -95,6 +95,7 @@ require_path "$VAULT/agent-sync/skills/daily-review/SKILL.md"
 require_path "$VAULT/agent-sync/skills/review-week/SKILL.md"
 require_path "$VAULT/agent-sync/skills/create-daily-notes/SKILL.md"
 require_path "$VAULT/agent-sync/skills/log-reviewed-prs/SKILL.md"
+require_path "$VAULT/agent-sync/skills/cleanup-worktree/SKILL.md"
 require_path "$AGENT_DIR/AGENTS.md"
 require_path "$AGENT_DIR/codex/hooks.json"
 require_path "$AGENT_DIR/codex/hooks/session-start-private.sh"
@@ -123,7 +124,8 @@ for workflow in log-progress project-status new-project update-daily-note; do
   link_path "$VAULT/agent-sync/workflows/$workflow.md" "$HOME/.claude/commands/$workflow.md"
 done
 
-for skill in daily-review review-week create-daily-notes log-reviewed-prs; do
+for skill_md in "$VAULT"/agent-sync/skills/*/SKILL.md; do
+  skill=$(basename "$(dirname "$skill_md")")
   link_path "$VAULT/agent-sync/skills/$skill" "$HOME/.claude/skills/$skill"
   link_path "$VAULT/agent-sync/skills/$skill" "$HOME/.codex/skills/$skill"
 done
