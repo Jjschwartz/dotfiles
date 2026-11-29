@@ -63,6 +63,30 @@ return {
                     -- Navigation
                     -- 'gd' - Go to definition
                     vim.keymap.set('n', 'gd', vim.lsp.buf.definition, opts)
+                    -- 'gp' - Peek at the definition without leaving this buffer
+                    local function peek_definition()
+                        vim.lsp.buf.definition({
+                            on_list = function(result)
+                                local items = result.items
+                                if #items == 1 then
+                                    vim.lsp.util.preview_location(items[1].user_data)
+                                    return
+                                end
+
+                                vim.ui.select(items, {
+                                    prompt = 'Definition',
+                                    format_item = function(item)
+                                        return string.format('%s:%d: %s', item.filename, item.lnum, item.text)
+                                    end,
+                                }, function(item)
+                                    if item then
+                                        vim.lsp.util.preview_location(item.user_data)
+                                    end
+                                end)
+                            end,
+                        })
+                    end
+                    vim.keymap.set('n', 'gp', peek_definition, opts)
                     -- 'gD' - Go to declaration
                     vim.keymap.set('n', 'gD', vim.lsp.buf.declaration, opts)
                     -- 'gr' - Go to references

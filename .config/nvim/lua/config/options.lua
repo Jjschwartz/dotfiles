@@ -8,8 +8,10 @@ opt.scrolloff = 8           -- Keep 8 lines below/above cursor
 opt.sidescrolloff = 8       -- Keep 8 columns left/right of cursor (for horizontal)
 
 -- Indentation 
-opt.tabstop = 4
-opt.shiftwidth = 4
+vim.g.python_recommended_style = 0
+opt.tabstop = 2
+opt.shiftwidth = 2
+opt.softtabstop = 2
 opt.expandtab = true   -- change tabs to spaces
 opt.autoindent = true
 
