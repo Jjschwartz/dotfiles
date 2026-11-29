@@ -30,6 +30,7 @@ alias vim='nvim'  # Use 'nvim' when typing 'vim'
 
 alias gcslogin='gcloud auth login --update-adc'
 alias claudey='claude --dangerously-skip-permissions'
+alias codex-remote='codex --remote unix:// -C "$PWD"'
 alias pythonolympus='./.venv/bin/python'
 
 # ---- PRIVATE ----
