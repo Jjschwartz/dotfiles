@@ -1,20 +1,11 @@
-# This is a mix of my own local .bashrc and the one generated via the ansible script
+# ~/.bashrc: bash config. The environment and aliases shared with zsh live in
+# ~/.config/shell/ (env.sh and aliases.sh); this file keeps the bash-only parts.
 
-# ---- TMUX ----
-# Keep tmux sockets out of /tmp, where systemd-tmpfiles age cleanup deletes
-# them. Set before the interactive check so non-interactive shells match.
-export TMUX_TMPDIR="$HOME/.tmux/tmp"
-[ -d "$TMUX_TMPDIR" ] || mkdir -p "$TMUX_TMPDIR"
-# ---- END TMUX ----
-
-# ---- PRIVATE ENV ----
-# Employer- or machine-specific environment kept outside this repo. Sourced
-# before the interactive check so non-interactive shells get it too.
-[ -f "$HOME/vault/reflection/agent/bash/env.sh" ] && . "$HOME/vault/reflection/agent/bash/env.sh"
-# ---- END PRIVATE ENV ----
-
-export EDITOR=nvim
-export VISUAL=nvim
+# ---- SHARED ENV ----
+# PATH, TMUX_TMPDIR, EDITOR, the ssh-agent socket and the private env. Sourced
+# before the interactive check so non-interactive (agent) shells get it too.
+[ -f "$HOME/.config/shell/env.sh" ] && . "$HOME/.config/shell/env.sh"
+# ---- END SHARED ENV ----
 
 # If not running interactively, don't do anything
 case $- in
@@ -40,19 +31,11 @@ shopt -s checkwinsize
 # make less more friendly for non-text input files, see lesspipe(1)
 [ -x /usr/bin/lesspipe ] && eval "$(SHELL=/bin/sh lesspipe)"
 
-if [ -f ~/.bash_aliases ]; then
-    . ~/.bash_aliases
-fi
-
-# Homebrew - setup PATH and other env vars
-# Includes adding updated bash version
-if [ -f /opt/homebrew/bin/brew ]; then
-    eval "$(/opt/homebrew/bin/brew shellenv)"
-fi
+[ -f "$HOME/.config/shell/aliases.sh" ] && . "$HOME/.config/shell/aliases.sh"
 
 # Setup direnv hook
 # See: https://direnv.net/docs/hook.html
-eval "$(direnv hook bash)"
+command -v direnv &>/dev/null && eval "$(direnv hook bash)"
 
 # ---- GCLOUD ---
 # gcloud comes from the google-cloud-cli snap (/snap/bin is on the system PATH).
@@ -79,7 +62,7 @@ fi
 # Installation:
 # Linux: `curl -sS https://starship.rs/install.sh | sh`
 # MacOS: `brew install starship`
-eval "$(starship init bash)"
+command -v starship &>/dev/null && eval "$(starship init bash)"
 # ---- END Starship ----
 
 # ---- BASH COMPLETION ----
@@ -90,45 +73,22 @@ if [ -f /etc/bash_completion ]; then
     . /etc/bash_completion
 elif [ -f /usr/share/bash-completion/bash_completion ]; then
     . /usr/share/bash-completion/bash_completion
-elif [ -f $(brew --prefix 2>/dev/null)/share/bash-completion/bash_completion ]; then
-    . $(brew --prefix)/share/bash-completion/bash_completion
+elif [ -n "${HOMEBREW_PREFIX:-}" ] && [ -f "$HOMEBREW_PREFIX/share/bash-completion/bash_completion" ]; then
+    . "$HOMEBREW_PREFIX/share/bash-completion/bash_completion"
 fi
 # ---- END BASH COMPLETION ----
 
-# ---- PATH ----
-export PATH="$HOME/.local/bin:$PATH"
-[ -f "$HOME/.local/bin/env" ] && . "$HOME/.local/bin/env"
-# ---- END PATH ----
-
 # ---- UV ----
-# NOTE: needs to be placed after PATH update so uv can be found
-# Bash completion for uv
+# Bash completion for uv (the uvrun/uvrunx helpers are in aliases.sh)
 if command -v uv &>/dev/null; then
     eval "$(uv generate-shell-completion bash)"
     eval "$(uvx --generate-shell-completion bash)"
 fi
-
-# Helper functions
-function uvrun() {
-    uv run "$@"
-}
-
-function uvrunx() {
-    uvx "$@"
-}
 # ---- END UV ----
 
 # ---- MISE ----
 # Activates tool versions pinned by the nearest mise.toml (e.g. olympus repo).
-if [ -x "$HOME/.local/bin/mise" ]; then
-    eval "$($HOME/.local/bin/mise activate bash)"
+if command -v mise &>/dev/null; then
+    eval "$(mise activate bash)"
 fi
 # ---- END MISE ----
-
-# ---- SSH AGENT ----
-# Point to the persistent ssh-agent run by the systemd user service.
-# (Does not start a new agent — just sets the socket path.)
-export SSH_AUTH_SOCK="$XDG_RUNTIME_DIR/ssh-agent.socket"
-# ---- END SSH AGENT ----
-
-. "$HOME/.cargo/env"
