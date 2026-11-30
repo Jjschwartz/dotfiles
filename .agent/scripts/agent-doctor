@@ -81,6 +81,7 @@ check_exists "$VAULT/agent-sync/skills/log-reviewed-prs/SKILL.md"
 check_link "$HOME/.claude/CLAUDE.md" "$AGENT_DIR/AGENTS.md"
 check_link "$HOME/.codex/AGENTS.md" "$AGENT_DIR/AGENTS.md"
 check_link "$HOME/AGENTS.md" "$AGENT_DIR/AGENTS.md"
+check_link "$HOME/.config/opencode/AGENTS.md" "$AGENT_DIR/AGENTS.md"
 check_link "$HOME/.agent/default.md" "$AGENT_DIR/profiles/default.md"
 check_link "$HOME/.agent/profile.md" "$AGENT_DIR/profiles/$PROFILE.md"
 check_link "$HOME/.claude/settings.json" "$AGENT_DIR/claude/settings.json"
@@ -93,6 +94,7 @@ check_link "$HOME/.codex/hooks/session-stop.sh" "$AGENT_DIR/codex/hooks/session-
 
 for workflow in log-progress project-status new-project update-daily-note; do
   check_link "$HOME/.claude/commands/$workflow.md" "$VAULT/agent-sync/workflows/$workflow.md"
+  check_link "$HOME/.config/opencode/commands/$workflow.md" "$VAULT/agent-sync/workflows/$workflow.md"
 done
 
 for skill_md in "$VAULT"/agent-sync/skills/*/SKILL.md; do

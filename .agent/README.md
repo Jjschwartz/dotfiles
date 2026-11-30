@@ -55,6 +55,7 @@ git.
 ~/.claude/CLAUDE.md              -> ~/.agent/AGENTS.md
 ~/.codex/AGENTS.md               -> ~/.agent/AGENTS.md
 ~/AGENTS.md                      -> ~/.agent/AGENTS.md
+~/.config/opencode/AGENTS.md     -> ~/.agent/AGENTS.md
 ~/.agent/default.md              -> ~/.agent/profiles/default.md
 ~/.agent/profile.md              -> ~/.agent/profiles/{profile}.md
 ~/.claude/settings.json          -> ~/.agent/claude/settings.json
@@ -65,12 +66,18 @@ git.
 ~/.codex/hooks/session-start.sh  -> ~/.agent/codex/hooks/session-start.sh
 ~/.codex/hooks/session-stop.sh   -> ~/.agent/codex/hooks/session-stop.sh
 ~/.claude/commands/*.md          -> ~/vault/agent-sync/workflows/*.md
+~/.config/opencode/commands/*.md -> ~/vault/agent-sync/workflows/*.md
 ~/.claude/skills/*               -> ~/vault/agent-sync/skills/*
 ~/.codex/skills/*                -> ~/vault/agent-sync/skills/*
 ```
 
 Claude and Codex therefore share the same global bootstrap, the same vault
 protocol, and the same portable vault skills.
+
+OpenCode gets the same bootstrap and the vault workflows as commands. It has no
+skills link of its own because it already reads skills from `~/.claude/skills`.
+It has no hook links because its hooks are TypeScript plugins, not shell
+scripts.
 
 ## Profiles
 
@@ -137,8 +144,8 @@ Run:
 ~/.agent/scripts/agent-doctor
 ```
 
-This checks that required vault files exist, Claude and Codex links point to the
-expected targets, and the hook and helper scripts are executable.
+This checks that required vault files exist, Claude, Codex and OpenCode links
+point to the expected targets, and the hook and helper scripts are executable.
 
 ## New Machine Flow
 

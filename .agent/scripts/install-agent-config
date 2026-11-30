@@ -105,11 +105,13 @@ require_path "$AGENT_DIR/profiles/default.md"
 ensure_profile "$PROFILE"
 
 mkdir -p "$HOME/.agent" "$HOME/.claude/commands" "$HOME/.claude/hooks" \
-  "$HOME/.claude/skills" "$HOME/.codex/hooks" "$HOME/.codex/skills"
+  "$HOME/.claude/skills" "$HOME/.codex/hooks" "$HOME/.codex/skills" \
+  "$HOME/.config/opencode/commands"
 
 link_path "$AGENT_DIR/AGENTS.md" "$HOME/.claude/CLAUDE.md"
 link_path "$AGENT_DIR/AGENTS.md" "$HOME/.codex/AGENTS.md"
 link_path "$AGENT_DIR/AGENTS.md" "$HOME/AGENTS.md"
+link_path "$AGENT_DIR/AGENTS.md" "$HOME/.config/opencode/AGENTS.md"
 link_path "$AGENT_DIR/profiles/default.md" "$HOME/.agent/default.md"
 link_path "$AGENT_DIR/profiles/$PROFILE.md" "$HOME/.agent/profile.md"
 link_path "$AGENT_DIR/claude/settings.json" "$HOME/.claude/settings.json"
@@ -122,6 +124,7 @@ link_path "$AGENT_DIR/codex/hooks/session-stop.sh" "$HOME/.codex/hooks/session-s
 
 for workflow in log-progress project-status new-project update-daily-note; do
   link_path "$VAULT/agent-sync/workflows/$workflow.md" "$HOME/.claude/commands/$workflow.md"
+  link_path "$VAULT/agent-sync/workflows/$workflow.md" "$HOME/.config/opencode/commands/$workflow.md"
 done
 
 for skill_md in "$VAULT"/agent-sync/skills/*/SKILL.md; do
