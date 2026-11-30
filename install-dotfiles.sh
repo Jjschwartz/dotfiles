@@ -6,7 +6,8 @@
 # Installs dotfiles and dev tools on macOS or Linux (Debian/Ubuntu).
 #
 # INSTALLS:
-#   Homebrew (macOS), bash, bash-completion, starship, bat, fzf, direnv,
+#   Homebrew (macOS), bash, bash-completion, zsh (Linux; macOS ships it),
+#   zsh-autosuggestions, zsh-syntax-highlighting, starship, bat, fzf, direnv,
 #   git-delta, tmux, TPM (tmux plugin manager), neovim (AppImage on Linux),
 #   python3-pip + python3-venv (Linux, required by Mason for Python LSP tools),
 #   lazygit, mactop (macOS), Claude Code, dotfiles
@@ -152,7 +153,12 @@ install_package() {
             log_info "$package is already installed"
         else
             log_info "Installing $package..."
-            run_privileged apt-get install -y "$package"
+            # Keep config files already on disk (e.g. a provisioned
+            # /etc/zsh/zshenv) instead of stopping to ask.
+            run_privileged apt-get install -y \
+                -o Dpkg::Options::=--force-confdef \
+                -o Dpkg::Options::=--force-confold \
+                "$package"
         fi
     fi
 }
@@ -177,6 +183,14 @@ install_cli_tools() {
     else
         install_package "bash-completion"
     fi
+
+    # zsh and its two plugins (macOS ships zsh; the plugin names match on
+    # apt and brew). ~/.config/zsh/rc.zsh loads the plugins from either place.
+    if [[ "$OS" == "linux" ]]; then
+        install_package "zsh"
+    fi
+    install_package "zsh-autosuggestions"
+    install_package "zsh-syntax-highlighting"
 
     # starship prompt
     if command_exists starship; then
@@ -371,6 +385,45 @@ setup_dotfiles() {
     log_info "  $dotfiles_alias"
 }
 
+# Point ~/.zshenv and ~/.zshrc at the tracked zsh config.
+# Both files stay untracked: dev-VM provisioning and installers write into
+# them, so each machine owns them and this only adds one line to each.
+setup_zsh_stubs() {
+    log_section "zsh"
+
+    local zshenv="$HOME/.zshenv"
+    local zshrc="$HOME/.zshrc"
+    local env_line='[[ -r $HOME/.config/zsh/env.zsh ]] && source $HOME/.config/zsh/env.zsh'
+    local rc_line='[[ -r $HOME/.config/zsh/rc.zsh ]] && source $HOME/.config/zsh/rc.zsh'
+
+    # First in ~/.zshenv, so it runs before anything provisioning appends.
+    if grep -qF '.config/zsh/env.zsh' "$zshenv" 2>/dev/null; then
+        log_info "~/.zshenv already sources ~/.config/zsh/env.zsh"
+    else
+        log_info "Adding the env.zsh line to the top of ~/.zshenv..."
+        {
+            echo "# Shared zsh environment from dotfiles. Keep this first."
+            echo "$env_line"
+            if [[ -s "$zshenv" ]]; then
+                echo ""
+                cat "$zshenv"
+            fi
+        } > "$zshenv.dotfiles-tmp"
+        mv "$zshenv.dotfiles-tmp" "$zshenv"
+    fi
+
+    # Last in ~/.zshrc, so the plugins load after everything else.
+    if grep -qF '.config/zsh/rc.zsh' "$zshrc" 2>/dev/null; then
+        log_info "~/.zshrc already sources ~/.config/zsh/rc.zsh"
+    else
+        log_info "Adding the rc.zsh line to the end of ~/.zshrc..."
+        {
+            [[ -s "$zshrc" ]] && echo ""
+            echo "# Interactive zsh config from dotfiles."
+            echo "$rc_line"
+        } >> "$zshrc"
+    fi
+}
 
 # Install agent runtime symlinks after dotfiles are checked out.
 install_agent_config() {
@@ -422,12 +475,14 @@ main() {
     install_cli_tools
     install_claude_code
     setup_dotfiles
+    setup_zsh_stubs
     install_agent_config
 
     log_section "Setup Complete!"
     echo ""
     log_info "Installed tools:"
     log_info "  - bash, bash-completion"
+    log_info "  - zsh, zsh-autosuggestions, zsh-syntax-highlighting"
     log_info "  - starship (prompt)"
     log_info "  - bat (better cat)"
     log_info "  - fzf (fuzzy finder)"
@@ -443,8 +498,13 @@ main() {
     echo ""
     log_info "To install tmux plugins, open tmux and press: Prefix + I"
     log_info ""
-    log_info "You may need to restart your shell or run:"
-    log_info "  source ~/.bashrc"
+    if [[ "$(basename "${SHELL:-}")" != "zsh" ]]; then
+        log_info "To make zsh your login shell, run:"
+        log_info "  chsh -s $(command -v zsh || echo /bin/zsh)"
+        log_info "then open a new terminal. bash keeps working as a fallback."
+    else
+        log_info "Open a new terminal, or run: exec zsh -l"
+    fi
     echo ""
 }
 
