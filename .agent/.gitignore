@@ -4,3 +4,5 @@
 /profiles/*
 !/profiles/
 !/profiles/default.md
+/machine-profile
+/private

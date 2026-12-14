@@ -47,5 +47,5 @@ uvrunx() {
 
 # ---- PRIVATE ----
 # Employer- or machine-specific aliases kept outside this public repo.
-[ -f "$HOME/vault/reflection/agent/bash/aliases.sh" ] && . "$HOME/vault/reflection/agent/bash/aliases.sh"
+[ -f "$HOME/.agent/private/bash/aliases.sh" ] && . "$HOME/.agent/private/bash/aliases.sh"
 # ---- END PRIVATE ----

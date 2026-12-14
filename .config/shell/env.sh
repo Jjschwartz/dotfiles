@@ -67,7 +67,7 @@ unset _shenv_rt
 
 # ---- PRIVATE ENV ----
 # Employer- or machine-specific environment kept outside this repo.
-[ -f "$HOME/vault/reflection/agent/bash/env.sh" ] && . "$HOME/vault/reflection/agent/bash/env.sh"
+[ -f "$HOME/.agent/private/bash/env.sh" ] && . "$HOME/.agent/private/bash/env.sh"
 # ---- END PRIVATE ENV ----
 
 # Leave a zero exit status for the shell that sourced this file.

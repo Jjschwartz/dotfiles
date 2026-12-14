@@ -3,38 +3,12 @@ set -euo pipefail
 
 SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 AGENT_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
-VAULT="${AGENT_VAULT:-$HOME/vault}"
-resolve_profile() {
-  if [ -n "${AGENT_PROFILE:-}" ]; then
-    printf '%s\n' "$AGENT_PROFILE"
-    return 0
-  fi
+. "$SCRIPT_DIR/lib.sh"
 
-  if [ -n "${1:-}" ]; then
-    printf '%s\n' "$1"
-    return 0
-  fi
-
-  local profile_file="$VAULT/reflection/agent/default-profile"
-  if [ -f "$profile_file" ]; then
-    local profile
-    IFS= read -r profile < "$profile_file"
-    if [ -n "$profile" ]; then
-      case "$profile" in
-        *[!A-Za-z0-9._-]*)
-          printf 'invalid profile name in %s: %s\n' "$profile_file" "$profile" >&2
-          exit 1
-          ;;
-      esac
-      printf '%s\n' "$profile"
-      return 0
-    fi
-  fi
-
-  printf 'default\n'
-}
-
-PROFILE="$(resolve_profile "${1:-}")"
+read -r PROFILE PROFILE_SOURCE <<EOF_PROFILE
+$(resolve_profile "${1:-}")
+EOF_PROFILE
+[ -n "${PROFILE:-}" ] || exit 1
 BACKUP_ROOT="$HOME/.agent/backups/$(date -u +%Y%m%dT%H%M%SZ)"
 
 link_path() {
@@ -71,21 +45,18 @@ require_path() {
 ensure_profile() {
   local profile="$1"
   local local_profile="$AGENT_DIR/profiles/$profile.md"
-  local vault_profile="$VAULT/reflection/agent/$profile.md"
 
-  if [ -e "$local_profile" ] || [ -L "$local_profile" ]; then
+  if [ -n "$PRIVATE_DIR" ]; then
+    link_path "$PRIVATE_DIR/$profile.md" "$local_profile"
     return 0
   fi
 
-  if [ -e "$vault_profile" ]; then
-    mkdir -p "$AGENT_DIR/profiles"
-    ln -s "$vault_profile" "$local_profile"
-    printf 'link: %s -> %s\n' "$local_profile" "$vault_profile"
+  if [ -e "$local_profile" ] && [ ! -L "$local_profile" ]; then
     return 0
   fi
 
   printf 'missing profile: %s\n' "$local_profile" >&2
-  printf 'also checked private vault profile: %s\n' "$vault_profile" >&2
+  printf 'also checked private vault profiles in: %s\n' "$PRIVATE_DIR_CANDIDATES" >&2
   exit 1
 }
 
@@ -102,7 +73,9 @@ require_path "$AGENT_DIR/codex/hooks/session-start-private.sh"
 require_path "$AGENT_DIR/codex/hooks/session-start.sh"
 require_path "$AGENT_DIR/codex/hooks/session-stop.sh"
 require_path "$AGENT_DIR/profiles/default.md"
+PRIVATE_DIR="$(find_private_dir "$PROFILE" || true)"
 ensure_profile "$PROFILE"
+SETTINGS_FILE="$(settings_file_for "$AGENT_DIR" "$PROFILE")"
 
 mkdir -p "$HOME/.agent" "$HOME/.claude/commands" "$HOME/.claude/hooks" \
   "$HOME/.claude/skills" "$HOME/.codex/hooks" "$HOME/.codex/skills" \
@@ -114,7 +87,22 @@ link_path "$AGENT_DIR/AGENTS.md" "$HOME/AGENTS.md"
 link_path "$AGENT_DIR/AGENTS.md" "$HOME/.config/opencode/AGENTS.md"
 link_path "$AGENT_DIR/profiles/default.md" "$HOME/.agent/default.md"
 link_path "$AGENT_DIR/profiles/$PROFILE.md" "$HOME/.agent/profile.md"
-link_path "$AGENT_DIR/claude/settings.json" "$HOME/.claude/settings.json"
+
+# ~/.agent/private points at the vault directory holding this machine's
+# private profile, hooks and shell files. Profiles without one get no link.
+if [ -n "$PRIVATE_DIR" ]; then
+  link_path "$PRIVATE_DIR" "$HOME/.agent/private"
+elif [ -L "$HOME/.agent/private" ]; then
+  rm "$HOME/.agent/private"
+  printf 'removed: %s (profile %s has no private directory)\n' "$HOME/.agent/private" "$PROFILE"
+fi
+
+# Remember the profile so later runs on this machine pick it without arguments.
+if [ "$(read_first_line "$MACHINE_PROFILE_FILE" 2>/dev/null || true)" != "$PROFILE" ]; then
+  printf '%s\n' "$PROFILE" > "$MACHINE_PROFILE_FILE"
+  printf 'wrote: %s (%s)\n' "$MACHINE_PROFILE_FILE" "$PROFILE"
+fi
+link_path "$SETTINGS_FILE" "$HOME/.claude/settings.json"
 link_path "$AGENT_DIR/claude/hooks/session-start.sh" "$HOME/.claude/hooks/session-start.sh"
 link_path "$AGENT_DIR/claude/hooks/session-stop.sh" "$HOME/.claude/hooks/session-stop.sh"
 link_path "$AGENT_DIR/codex/hooks.json" "$HOME/.codex/hooks.json"
@@ -133,4 +121,5 @@ for skill_md in "$VAULT"/agent-sync/skills/*/SKILL.md; do
   link_path "$VAULT/agent-sync/skills/$skill" "$HOME/.codex/skills/$skill"
 done
 
-printf 'agent config installed with profile: %s\n' "$PROFILE"
+printf 'agent config installed with profile: %s (from %s), project root: %s\n' \
+  "$PROFILE" "$PROFILE_SOURCE" "$(project_root_for "$AGENT_DIR/profiles/$PROFILE.md")"

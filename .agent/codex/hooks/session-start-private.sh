@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
 # Runs private SessionStart hooks kept outside the public dotfiles repo.
-# Executables in the vault hook directory run in order. Machines without a
+# Executables in ~/.agent/private/codex/hooks/session-start run in order;
+# ~/.agent/private links to this machine's private vault directory. Machines without a
 # vault or without private hooks exit quietly.
 set -euo pipefail
 
-VAULT="${AGENT_VAULT:-$HOME/vault}"
-HOOK_DIR="$VAULT/reflection/agent/codex/hooks/session-start"
+HOOK_DIR="$HOME/.agent/private/codex/hooks/session-start"
 
 [ -d "$HOOK_DIR" ] || exit 0
 

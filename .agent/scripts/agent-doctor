@@ -3,33 +3,16 @@ set -u
 
 SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 AGENT_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
-VAULT="${AGENT_VAULT:-$HOME/vault}"
-resolve_profile() {
-  if [ -n "${AGENT_PROFILE:-}" ]; then
-    printf '%s\n' "$AGENT_PROFILE"
-    return 0
-  fi
+. "$SCRIPT_DIR/lib.sh"
 
-  local profile_file="$VAULT/reflection/agent/default-profile"
-  if [ -f "$profile_file" ]; then
-    local profile
-    IFS= read -r profile < "$profile_file"
-    if [ -n "$profile" ]; then
-      case "$profile" in
-        *[!A-Za-z0-9._-]*)
-          printf 'invalid profile name in %s: %s\n' "$profile_file" "$profile" >&2
-          exit 1
-          ;;
-      esac
-      printf '%s\n' "$profile"
-      return 0
-    fi
-  fi
-
-  printf 'default\n'
-}
-
-PROFILE="$(resolve_profile)"
+read -r PROFILE PROFILE_SOURCE <<EOF_PROFILE
+$(resolve_profile "")
+EOF_PROFILE
+[ -n "${PROFILE:-}" ] || exit 1
+PRIVATE_DIR="$(find_private_dir "$PROFILE" || true)"
+SETTINGS_FILE="$(settings_file_for "$AGENT_DIR" "$PROFILE")"
+PROJECT_ROOT="$(project_root_for "$AGENT_DIR/profiles/$PROFILE.md")"
+printf 'profile: %s (from %s), project root: %s\n' "$PROFILE" "$PROFILE_SOURCE" "$PROJECT_ROOT"
 FAILURES=0
 
 fail() {
@@ -71,7 +54,7 @@ check_executable() {
 
 check_exists "$VAULT/agent-sync/protocol/session.md"
 check_exists "$VAULT/agent-sync/protocol/daily-notes.md"
-check_exists "$VAULT/reflection/context/project-index.md"
+check_exists "$VAULT/$PROJECT_ROOT/context/project-index.md"
 check_exists "$VAULT/agent-sync/workflows/log-progress.md"
 check_exists "$VAULT/agent-sync/skills/daily-review/SKILL.md"
 check_exists "$VAULT/agent-sync/skills/review-week/SKILL.md"
@@ -84,7 +67,15 @@ check_link "$HOME/AGENTS.md" "$AGENT_DIR/AGENTS.md"
 check_link "$HOME/.config/opencode/AGENTS.md" "$AGENT_DIR/AGENTS.md"
 check_link "$HOME/.agent/default.md" "$AGENT_DIR/profiles/default.md"
 check_link "$HOME/.agent/profile.md" "$AGENT_DIR/profiles/$PROFILE.md"
-check_link "$HOME/.claude/settings.json" "$AGENT_DIR/claude/settings.json"
+if [ -n "$PRIVATE_DIR" ]; then
+  check_link "$HOME/.agent/private" "$PRIVATE_DIR"
+elif [ -e "$HOME/.agent/private" ] || [ -L "$HOME/.agent/private" ]; then
+  fail "$HOME/.agent/private exists but profile $PROFILE has no private directory"
+fi
+if [ "$PROFILE_SOURCE" != "machine" ]; then
+  fail "$MACHINE_PROFILE_FILE is not set; rerun install-agent-config"
+fi
+check_link "$HOME/.claude/settings.json" "$SETTINGS_FILE"
 check_link "$HOME/.claude/hooks/session-start.sh" "$AGENT_DIR/claude/hooks/session-start.sh"
 check_link "$HOME/.claude/hooks/session-stop.sh" "$AGENT_DIR/claude/hooks/session-stop.sh"
 check_link "$HOME/.codex/hooks.json" "$AGENT_DIR/codex/hooks.json"
@@ -113,7 +104,7 @@ check_executable "$AGENT_DIR/scripts/install-agent-config"
 check_executable "$AGENT_DIR/scripts/agent-doctor"
 
 # Private vault hooks are optional; when present they must be executable.
-for hook in "$VAULT"/reflection/agent/codex/hooks/*/*; do
+for hook in "$HOME"/.agent/private/codex/hooks/*/*; do
   [ -e "$hook" ] || continue
   check_executable "$hook"
 done

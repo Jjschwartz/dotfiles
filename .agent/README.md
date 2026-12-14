@@ -18,7 +18,8 @@ bootstrap.
 │   ├── hooks/
 │   │   ├── session-start.sh
 │   │   └── session-stop.sh
-│   └── settings.json            # Claude-specific hooks and permissions
+│   ├── settings.json            # Claude settings (work VM, the default)
+│   └── settings.personal-mac.json  # Claude settings for the personal Mac
 ├── codex/
 │   ├── hooks/
 │   │   ├── session-start-private.sh
@@ -29,6 +30,7 @@ bootstrap.
 │   └── default.md               # portable personal defaults
 └── scripts/
     ├── agent-doctor             # verifies links and required vault files
+    ├── lib.sh                   # profile and settings lookup shared by both
     └── install-agent-config     # installs links into agent-specific paths
 ```
 
@@ -42,10 +44,13 @@ git.
   directory.
 - Shared agent protocol, workflows, and skills live in the private Obsidian
   vault under `~/vault/agent-sync/`.
-- Project state lives in the private Obsidian vault under
-  `~/vault/reflection/projects/`.
-- Machine-specific profiles live outside the public dotfiles repo. The
-  installer can link them from `~/vault/reflection/agent/`.
+- Project state lives in the private Obsidian vault under two project roots:
+  `~/vault/reflection/projects/` (work) and `~/vault/life/projects/`
+  (personal). A machine profile picks its default root with a line
+  `default_project_root: life` (otherwise `reflection`).
+- Machine-specific profiles live outside the public dotfiles repo, in
+  `~/vault/reflection/agent/` (work machines) or `~/vault/life/agent/`
+  (personal machines).
 
 ## Installed Links
 
@@ -58,7 +63,8 @@ git.
 ~/.config/opencode/AGENTS.md     -> ~/.agent/AGENTS.md
 ~/.agent/default.md              -> ~/.agent/profiles/default.md
 ~/.agent/profile.md              -> ~/.agent/profiles/{profile}.md
-~/.claude/settings.json          -> ~/.agent/claude/settings.json
+~/.agent/private                 -> ~/vault/{reflection,life}/agent   (if the profile is private)
+~/.claude/settings.json          -> ~/.agent/claude/settings[.{profile}].json
 ~/.claude/hooks/session-start.sh -> ~/.agent/claude/hooks/session-start.sh
 ~/.claude/hooks/session-stop.sh  -> ~/.agent/claude/hooks/session-stop.sh
 ~/.codex/hooks.json              -> ~/.agent/codex/hooks.json
@@ -89,29 +95,44 @@ There are two profile layers:
    private vault-backed profile with local repo paths, worktree names,
    infrastructure notes, command preferences, or machine-specific gotchas.
 
-Profile selection order in `install-agent-config`:
+Profile selection order (shared by `install-agent-config` and `agent-doctor`
+through `scripts/lib.sh`):
 
 1. `AGENT_PROFILE`, if set.
 2. First positional argument, if passed.
-3. First line of `~/vault/reflection/agent/default-profile`, if present.
-4. `default`.
+3. `~/.agent/machine-profile`, if present. The installer writes this file, so
+   each machine remembers its own profile. It is not tracked by git.
+4. First line of `~/vault/reflection/agent/default-profile`, if present
+   (legacy; the vault syncs to every machine, so this cannot differ per machine).
+5. `default`.
 
-If the selected profile does not exist under `~/.agent/profiles/`, the installer
-checks for `~/vault/reflection/agent/{profile}.md` and creates a symlink into
-`~/.agent/profiles/`.
+The installer looks for `{profile}.md` in `~/vault/reflection/agent/`, then
+`~/vault/life/agent/`. When it finds one, it links the profile into
+`~/.agent/profiles/` and links `~/.agent/private` to that directory.
+
+## Claude Settings
+
+`~/.claude/settings.json` links to `claude/settings.{profile}.json` when that
+file exists, and to `claude/settings.json` otherwise. The base file is the work
+VM's settings; `settings.personal-mac.json` is the personal Mac's. Settings
+files stay public, so keep employer details out of new ones.
 
 ## Private Hooks
 
 Hooks with employer- or machine-specific content live outside the public
 dotfiles repo, following the same split as profiles. The public
 `codex/hooks/session-start-private.sh` dispatcher runs every executable in
-`~/vault/reflection/agent/codex/hooks/session-start/`, in order. On machines
+`~/.agent/private/codex/hooks/session-start/`, in order. On machines
 without a vault or without private hooks it exits quietly.
 
-Shell config follows the same pattern. `~/.bashrc` sources
-`~/vault/reflection/agent/bash/env.sh` before its interactive check, so
-non-interactive shells get it too, and `~/.bash_aliases` sources
-`~/vault/reflection/agent/bash/aliases.sh`. Both are skipped when absent.
+Shell config follows the same pattern. `.config/shell/env.sh` sources
+`~/.agent/private/bash/env.sh`, and `.config/shell/aliases.sh` sources
+`~/.agent/private/bash/aliases.sh`, for both bash and zsh. Both are skipped
+when absent, so a machine only loads its own private shell files.
+
+Obsidian Sync skips non-Markdown files unless "Sync all other types" is
+enabled. Turn it on if private hooks and shell scripts should sync between
+machines.
 
 ## Install
 
@@ -145,14 +166,18 @@ Run:
 ```
 
 This checks that required vault files exist, Claude, Codex and OpenCode links
-point to the expected targets, and the hook and helper scripts are executable.
+point to the expected targets, `~/.agent/machine-profile` and `~/.agent/private`
+match the profile, and the hook and helper scripts are executable.
 
 ## New Machine Flow
 
 1. Clone the dotfiles repo.
 2. Sync the Obsidian vault to `~/vault`.
 3. If the machine needs a private profile, create
-   `~/vault/reflection/agent/{profile}.md` and set
-   `~/vault/reflection/agent/default-profile` to that profile name.
-4. Run `~/dotfiles/install-dotfiles.sh`.
+   `~/vault/reflection/agent/{profile}.md` (work) or
+   `~/vault/life/agent/{profile}.md` (personal). Optionally add
+   `claude/settings.{profile}.json` here.
+4. Run `AGENT_PROFILE={profile} ~/dotfiles/install-dotfiles.sh`, or run
+   `~/.agent/scripts/install-agent-config {profile}` after it. Later runs
+   reuse the profile from `~/.agent/machine-profile`.
 5. Run `~/.agent/scripts/agent-doctor`.
