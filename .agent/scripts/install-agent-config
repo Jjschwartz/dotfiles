@@ -11,6 +11,34 @@ EOF_PROFILE
 [ -n "${PROFILE:-}" ] || exit 1
 BACKUP_ROOT="$HOME/.agent/backups/$(date -u +%Y%m%dT%H%M%SZ)"
 
+backup_path() {
+  local link="$1"
+  local rel="${link#$HOME/}"
+  local backup="$BACKUP_ROOT/$rel"
+  mkdir -p "$(dirname "$backup")"
+  mv "$link" "$backup"
+  printf 'backup: %s -> %s\n' "$link" "$backup"
+}
+
+write_file() {
+  local target="$1"
+  local content="$2"
+
+  mkdir -p "$(dirname "$target")"
+
+  if [ -f "$target" ] && [ ! -L "$target" ] && [ "$(cat "$target")" = "${content%$'\n'}" ]; then
+    printf 'ok: %s\n' "$target"
+    return 0
+  fi
+
+  if [ -e "$target" ] || [ -L "$target" ]; then
+    backup_path "$target"
+  fi
+
+  printf '%s' "$content" > "$target"
+  printf 'wrote: %s\n' "$target"
+}
+
 link_path() {
   local target="$1"
   local link="$2"
@@ -23,11 +51,7 @@ link_path() {
   fi
 
   if [ -e "$link" ] || [ -L "$link" ]; then
-    local rel="${link#$HOME/}"
-    local backup="$BACKUP_ROOT/$rel"
-    mkdir -p "$(dirname "$backup")"
-    mv "$link" "$backup"
-    printf 'backup: %s -> %s\n' "$link" "$backup"
+    backup_path "$link"
   fi
 
   ln -s "$target" "$link"
@@ -73,18 +97,34 @@ require_path "$AGENT_DIR/codex/hooks/session-start-private.sh"
 require_path "$AGENT_DIR/codex/hooks/session-start.sh"
 require_path "$AGENT_DIR/codex/hooks/session-stop.sh"
 require_path "$AGENT_DIR/profiles/default.md"
+require_path "$AGENT_DIR/antigravity/skills.json"
+require_path "$AGENT_DIR/antigravity/plugins/vault-agent/plugin.json"
+for workflow in log-progress project-status new-project update-daily-note; do
+  require_path "$AGENT_DIR/antigravity/plugins/vault-agent/skills/$workflow/SKILL.md"
+done
 PRIVATE_DIR="$(find_private_dir "$PROFILE" || true)"
 ensure_profile "$PROFILE"
 SETTINGS_FILE="$(settings_file_for "$AGENT_DIR" "$PROFILE")"
 
+ANTIGRAVITY_CONFIG="$HOME/.gemini/config"
+ANTIGRAVITY_PLUGIN="$ANTIGRAVITY_CONFIG/plugins/vault-agent"
+
 mkdir -p "$HOME/.agent" "$HOME/.claude/commands" "$HOME/.claude/hooks" \
   "$HOME/.claude/skills" "$HOME/.codex/hooks" "$HOME/.codex/skills" \
-  "$HOME/.config/opencode/commands"
+  "$HOME/.config/opencode/commands" \
+  "$ANTIGRAVITY_PLUGIN/rules" "$ANTIGRAVITY_PLUGIN/skills"
 
 link_path "$AGENT_DIR/AGENTS.md" "$HOME/.claude/CLAUDE.md"
 link_path "$AGENT_DIR/AGENTS.md" "$HOME/.codex/AGENTS.md"
 link_path "$AGENT_DIR/AGENTS.md" "$HOME/AGENTS.md"
 link_path "$AGENT_DIR/AGENTS.md" "$HOME/.config/opencode/AGENTS.md"
+link_path "$AGENT_DIR/AGENTS.md" "$ANTIGRAVITY_PLUGIN/rules/AGENTS.md"
+link_path "$AGENT_DIR/antigravity/plugins/vault-agent/plugin.json" "$ANTIGRAVITY_PLUGIN/plugin.json"
+if [ "$VAULT" = "$HOME/vault" ]; then
+  link_path "$AGENT_DIR/antigravity/skills.json" "$ANTIGRAVITY_CONFIG/skills.json"
+else
+  write_file "$ANTIGRAVITY_CONFIG/skills.json" "$(antigravity_skills_json "$VAULT")"
+fi
 link_path "$AGENT_DIR/profiles/default.md" "$HOME/.agent/default.md"
 link_path "$AGENT_DIR/profiles/$PROFILE.md" "$HOME/.agent/profile.md"
 
@@ -113,6 +153,7 @@ link_path "$AGENT_DIR/codex/hooks/session-stop.sh" "$HOME/.codex/hooks/session-s
 for workflow in log-progress project-status new-project update-daily-note; do
   link_path "$VAULT/agent-sync/workflows/$workflow.md" "$HOME/.claude/commands/$workflow.md"
   link_path "$VAULT/agent-sync/workflows/$workflow.md" "$HOME/.config/opencode/commands/$workflow.md"
+  link_path "$AGENT_DIR/antigravity/plugins/vault-agent/skills/$workflow" "$ANTIGRAVITY_PLUGIN/skills/$workflow"
 done
 
 for skill_md in "$VAULT"/agent-sync/skills/*/SKILL.md; do

@@ -1,0 +1,6 @@
+{
+  "name": "vault-agent",
+  "displayName": "Vault Agent",
+  "version": "1.0.0",
+  "description": "Links the shared global AGENTS.md bootstrap and Obsidian vault workflows into Antigravity."
+}

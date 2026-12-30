@@ -14,6 +14,11 @@ bootstrap.
 ~/.agent/
 ├── AGENTS.md                    # shared global bootstrap
 ├── README.md                    # this file
+├── antigravity/
+│   ├── skills.json              # points Antigravity at ~/vault/agent-sync/skills
+│   └── plugins/vault-agent/
+│       ├── plugin.json
+│       └── skills/*/SKILL.md    # thin wrappers for vault workflows
 ├── claude/
 │   ├── hooks/
 │   │   ├── session-start.sh
@@ -75,6 +80,10 @@ git.
 ~/.config/opencode/commands/*.md -> ~/vault/agent-sync/workflows/*.md
 ~/.claude/skills/*               -> ~/vault/agent-sync/skills/*
 ~/.codex/skills/*                -> ~/vault/agent-sync/skills/*
+~/.gemini/config/skills.json     -> ~/.agent/antigravity/skills.json  (written directly if AGENT_VAULT != ~/vault)
+~/.gemini/config/plugins/vault-agent/plugin.json     -> ~/.agent/antigravity/plugins/vault-agent/plugin.json
+~/.gemini/config/plugins/vault-agent/rules/AGENTS.md -> ~/.agent/AGENTS.md
+~/.gemini/config/plugins/vault-agent/skills/*        -> ~/.agent/antigravity/plugins/vault-agent/skills/*
 ```
 
 Claude and Codex therefore share the same global bootstrap, the same vault
@@ -84,6 +93,12 @@ OpenCode gets the same bootstrap and the vault workflows as commands. It has no
 skills link of its own because it already reads skills from `~/.claude/skills`.
 It has no hook links because its hooks are TypeScript plugins, not shell
 scripts.
+
+Antigravity gets `~/.gemini/config/skills.json` pointing at
+`~/vault/agent-sync/skills` (so existing and new vault skills load without
+per-skill links) and a minimal `vault-agent` plugin that loads the shared
+`AGENTS.md` globally and wraps the plain-Markdown vault workflows with the
+YAML frontmatter Antigravity requires. Like OpenCode, it gets no hook links.
 
 ## Profiles
 
@@ -165,9 +180,10 @@ Run:
 ~/.agent/scripts/agent-doctor
 ```
 
-This checks that required vault files exist, Claude, Codex and OpenCode links
-point to the expected targets, `~/.agent/machine-profile` and `~/.agent/private`
-match the profile, and the hook and helper scripts are executable.
+This checks that required vault files exist, Claude, Codex, OpenCode and
+Antigravity links point to the expected targets, `~/.agent/machine-profile` and
+`~/.agent/private` match the profile, and the hook and helper scripts are
+executable.
 
 ## New Machine Flow
 

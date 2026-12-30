@@ -61,10 +61,25 @@ check_exists "$VAULT/agent-sync/skills/review-week/SKILL.md"
 check_exists "$VAULT/agent-sync/skills/create-daily-notes/SKILL.md"
 check_exists "$VAULT/agent-sync/skills/log-reviewed-prs/SKILL.md"
 
+ANTIGRAVITY_CONFIG="$HOME/.gemini/config"
+ANTIGRAVITY_PLUGIN="$ANTIGRAVITY_CONFIG/plugins/vault-agent"
+
 check_link "$HOME/.claude/CLAUDE.md" "$AGENT_DIR/AGENTS.md"
 check_link "$HOME/.codex/AGENTS.md" "$AGENT_DIR/AGENTS.md"
 check_link "$HOME/AGENTS.md" "$AGENT_DIR/AGENTS.md"
 check_link "$HOME/.config/opencode/AGENTS.md" "$AGENT_DIR/AGENTS.md"
+check_link "$ANTIGRAVITY_PLUGIN/rules/AGENTS.md" "$AGENT_DIR/AGENTS.md"
+check_link "$ANTIGRAVITY_PLUGIN/plugin.json" "$AGENT_DIR/antigravity/plugins/vault-agent/plugin.json"
+if [ "$VAULT" = "$HOME/vault" ]; then
+  check_link "$ANTIGRAVITY_CONFIG/skills.json" "$AGENT_DIR/antigravity/skills.json"
+else
+  expected_skills_json="$(antigravity_skills_json "$VAULT")"
+  if [ -f "$ANTIGRAVITY_CONFIG/skills.json" ] && [ ! -L "$ANTIGRAVITY_CONFIG/skills.json" ] && [ "$(cat "$ANTIGRAVITY_CONFIG/skills.json")" = "${expected_skills_json%$'\n'}" ]; then
+    pass "$ANTIGRAVITY_CONFIG/skills.json matches AGENT_VAULT ($VAULT)"
+  else
+    fail "$ANTIGRAVITY_CONFIG/skills.json does not match AGENT_VAULT ($VAULT)"
+  fi
+fi
 check_link "$HOME/.agent/default.md" "$AGENT_DIR/profiles/default.md"
 check_link "$HOME/.agent/profile.md" "$AGENT_DIR/profiles/$PROFILE.md"
 if [ -n "$PRIVATE_DIR" ]; then
@@ -86,6 +101,7 @@ check_link "$HOME/.codex/hooks/session-stop.sh" "$AGENT_DIR/codex/hooks/session-
 for workflow in log-progress project-status new-project update-daily-note; do
   check_link "$HOME/.claude/commands/$workflow.md" "$VAULT/agent-sync/workflows/$workflow.md"
   check_link "$HOME/.config/opencode/commands/$workflow.md" "$VAULT/agent-sync/workflows/$workflow.md"
+  check_link "$ANTIGRAVITY_PLUGIN/skills/$workflow" "$AGENT_DIR/antigravity/plugins/vault-agent/skills/$workflow"
 done
 
 for skill_md in "$VAULT"/agent-sync/skills/*/SKILL.md; do

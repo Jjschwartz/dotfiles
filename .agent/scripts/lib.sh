@@ -81,3 +81,11 @@ project_root_for() {
     *) printf 'reflection\n' ;;
   esac
 }
+
+# Prints expected Antigravity skills.json content for a custom AGENT_VAULT.
+antigravity_skills_json() {
+  local path="$1/agent-sync/skills"
+  path="${path//\\/\\\\}"
+  path="${path//\"/\\\"}"
+  printf '{\n  "entries": [\n    {\n      "path": "%s"\n    }\n  ]\n}\n' "$path"
+}
