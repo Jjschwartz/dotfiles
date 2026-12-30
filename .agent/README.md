@@ -17,6 +17,9 @@ bootstrap.
 ├── antigravity/
 │   ├── skills.json              # points Antigravity at ~/vault/agent-sync/skills
 │   └── plugins/vault-agent/
+│       ├── hooks.json           # registers SessionStart wrapper
+│       ├── hooks/
+│       │   └── session-start.sh # wraps claude/hooks/session-start.sh as protojson
 │       ├── plugin.json
 │       └── skills/*/SKILL.md    # thin wrappers for vault workflows
 ├── claude/
@@ -82,6 +85,7 @@ git.
 ~/.codex/skills/*                -> ~/vault/agent-sync/skills/*
 ~/.gemini/config/skills.json     -> ~/.agent/antigravity/skills.json  (written directly if AGENT_VAULT != ~/vault)
 ~/.gemini/config/plugins/vault-agent/plugin.json     -> ~/.agent/antigravity/plugins/vault-agent/plugin.json
+~/.gemini/config/plugins/vault-agent/hooks.json      -> ~/.agent/antigravity/plugins/vault-agent/hooks.json
 ~/.gemini/config/plugins/vault-agent/rules/AGENTS.md -> ~/.agent/AGENTS.md
 ~/.gemini/config/plugins/vault-agent/skills/*        -> ~/.agent/antigravity/plugins/vault-agent/skills/*
 ```
@@ -97,8 +101,10 @@ scripts.
 Antigravity gets `~/.gemini/config/skills.json` pointing at
 `~/vault/agent-sync/skills` (so existing and new vault skills load without
 per-skill links) and a minimal `vault-agent` plugin that loads the shared
-`AGENTS.md` globally and wraps the plain-Markdown vault workflows with the
-YAML frontmatter Antigravity requires. Like OpenCode, it gets no hook links.
+`AGENTS.md` globally, wraps the plain-Markdown vault workflows with the YAML
+frontmatter Antigravity requires, and registers a `SessionStart` hook wrapper
+around `claude/hooks/session-start.sh` (emitting Antigravity's protojson
+format; no private or stop hooks).
 
 ## Profiles
 

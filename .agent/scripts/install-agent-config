@@ -99,6 +99,8 @@ require_path "$AGENT_DIR/codex/hooks/session-stop.sh"
 require_path "$AGENT_DIR/profiles/default.md"
 require_path "$AGENT_DIR/antigravity/skills.json"
 require_path "$AGENT_DIR/antigravity/plugins/vault-agent/plugin.json"
+require_path "$AGENT_DIR/antigravity/plugins/vault-agent/hooks.json"
+require_path "$AGENT_DIR/antigravity/plugins/vault-agent/hooks/session-start.sh"
 for workflow in log-progress project-status new-project update-daily-note; do
   require_path "$AGENT_DIR/antigravity/plugins/vault-agent/skills/$workflow/SKILL.md"
 done
@@ -120,6 +122,7 @@ link_path "$AGENT_DIR/AGENTS.md" "$HOME/AGENTS.md"
 link_path "$AGENT_DIR/AGENTS.md" "$HOME/.config/opencode/AGENTS.md"
 link_path "$AGENT_DIR/AGENTS.md" "$ANTIGRAVITY_PLUGIN/rules/AGENTS.md"
 link_path "$AGENT_DIR/antigravity/plugins/vault-agent/plugin.json" "$ANTIGRAVITY_PLUGIN/plugin.json"
+link_path "$AGENT_DIR/antigravity/plugins/vault-agent/hooks.json" "$ANTIGRAVITY_PLUGIN/hooks.json"
 if [ "$VAULT" = "$HOME/vault" ]; then
   link_path "$AGENT_DIR/antigravity/skills.json" "$ANTIGRAVITY_CONFIG/skills.json"
 else

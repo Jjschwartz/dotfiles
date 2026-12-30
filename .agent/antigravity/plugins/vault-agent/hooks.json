@@ -1,0 +1,11 @@
+{
+  "vault-session-start": {
+    "SessionStart": [
+      {
+        "type": "command",
+        "command": "~/.agent/antigravity/plugins/vault-agent/hooks/session-start.sh",
+        "timeout": 10
+      }
+    ]
+  }
+}
